@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AdImpulse — Elegant Automatic Ad Modal Library</title>
+  <!-- Main Stylesheet of our library -->
+  <link rel="stylesheet" href="ad-modal.css">
+
+  <style>
+    /* Demo styling: sleek, premium light-mode interface */
+    :root {
+      --bg-base: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.8);
+      --border-card: rgba(226, 232, 240, 0.8);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --color-brand: #4f46e5;
+      --color-brand-hover: #4338ca;
+      --color-brand-glow: rgba(79, 70, 229, 0.1);
+
+      --font-family: 'Outfit', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
+    }
+
+    /* Container Header */
+    header {
+      padding: 40px 20px 20px;
+      text-align: center;
+      max-width: 1000px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--color-brand), #a855f7);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+    }
+
+    .brand-logo svg {
+      width: 24px;
+      height: 24px;
+      stroke: white;
+      stroke-width: 2.5;
+    }
+
+    .brand-name {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #0f172a, #475569);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 800;
+      margin: 0 0 16px;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+
+    header p {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin: 0 max-width 600px;
+      line-height: 1.6;
+    }
+
+    /* Main Dashboard Layout */
+    .dashboard {
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
+
+    /* Luxury Glass Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.04);
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title svg {
+      color: var(--color-brand);
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Form Fields Styling */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      font-size: 15px;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--color-brand);
+      box-shadow: 0 0 0 3px var(--color-brand-glow);
+    }
+
+    /* Custom range slider styling */
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 6px;
+      background: var(--border-card);
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-brand);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--color-brand-glow);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .slider-value {
+      font-weight: 700;
+      min-width: 48px;
+      text-align: right;
+      color: var(--color-brand);
+    }
+
+    /* Actions Box */
+    .actions-box {
+      margin-top: 12px;
+      display: flex;
+      gap: 16px;
+    }
+
+    .btn-demo {
+      flex: 1;
+      padding: 16px 24px;
+      border-radius: 14px;
+      font-family: var(--font-family);
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-demo-primary {
+      background: linear-gradient(135deg, var(--color-brand), #8b5cf6);
+      color: white;
+      box-shadow: 0 4px 20px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-demo-primary:hover {
+      background: linear-gradient(135deg, var(--color-brand-hover), #7c3aed);
+      box-shadow: 0 4px 24px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-demo-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-demo-secondary {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-primary);
+      border: 1px solid var(--border-card);
+    }
+
+    .btn-demo-secondary:hover {
+      background: rgba(148, 163, 184, 0.14);
+    }
+
+    /* Live Output Console Logging */
+    .console-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .console-dot-container {
+      display: flex;
+      gap: 6px;
+    }
+
+    .console-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .console-dot-red {
+      background: #ef4444;
+    }
+
+    .console-dot-yellow {
+      background: #f59e0b;
+    }
+
+    .console-dot-green {
+      background: #10b981;
+    }
+
+    .console-log {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #38bdf8;
+      overflow-y: auto;
+      height: 220px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .log-line {
+      margin-bottom: 8px;
+      line-height: 1.4;
+      display: flex;
+      gap: 8px;
+    }
+
+    .log-time {
+      color: #64748b;
+    }
+
+    .log-tag {
+      color: #818cf8;
+      font-weight: bold;
+    }
+
+    /* Footer instructions card */
+    .instructions {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto 40px;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
+
+    .instruction-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .instruction-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      background: var(--color-brand-glow);
+      color: var(--color-brand);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Quick status toast indicator */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #10b981;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+      z-index: 100000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ===== How to Use Section ===== */
+    .how-to-use {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
+
+    .how-to-use h2 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .how-to-use .section-subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin: 0 0 32px;
+    }
+
+    .example-block {
+      background: #f1f5f9;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .example-block-header {
+      padding: 14px 20px 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .example-block-desc {
+      padding: 4px 20px 12px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .example-block-desc span {
+      color: #e25353;
+      font-weight: 600;
+    }
+
+    .example-code {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 20px 24px;
+      margin: 0;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .example-code .c-tag {
+      color: #93c5fd;
+    }
+
+    /* HTML tags */
+    .example-code .c-attr {
+      color: #86efac;
+    }
+
+    /* Attributes */
+    .example-code .c-val {
+      color: #fca5a5;
+    }
+
+    /* Attribute values */
+    .example-code .c-key {
+      color: #c4b5fd;
+    }
+
+    /* JS keywords */
+    .example-code .c-str {
+      color: #fde68a;
+    }
+
+    /* Strings */
+    .example-code .c-cmt {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    /* Comments */
+    .example-code .c-fn {
+      color: #67e8f9;
+    }
+
+    /* Functions */
+    .example-code .c-num {
+      color: #fb923c;
+    }
+
+    /* Numbers */
+
+    .example-block-footer {
+      padding: 12px 20px;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .example-code-wrapper {
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-family);
+      transition: background 0.2s, color 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .copy-btn:hover {
+      background: rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+    }
+
+    .copy-btn.copied {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Example Output Area */
+    .example-output {
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 16px 20px;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .example-output-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .output-status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .output-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .output-modal-preview {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 400px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+
+    .omp-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(99, 102, 241, 0.1);
+      color: #6366f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .omp-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0 0 6px;
+    }
+
+    .omp-desc {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+
+    .omp-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+      color: #334155;
+      outline: none;
+    }
+
+    .omp-btn {
+      width: 100%;
+      padding: 12px;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <span class="brand-name">AdImpulse UI</span>
+    </div>
+    <h1>Elegant Automatic Ad Modals</h1>
+    <p>A high-performance, modular library to increase user engagement. Experience the interactive sandbox below. The
+      automatic ad will trigger 5 seconds after page load!</p>
+  </header>
+
+  <main class="dashboard">
+    <!-- Configurator Panel -->
+    <div class="card">
+      <div class="card-title">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.43l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.991l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Modal Settings Sandbox
+      </div>
+
+      <div class="control-row">
+        <div class="form-group">
+          <label for="ad-opt-template">Ad Template</label>
+          <select id="ad-opt-template">
+            <option value="newsletter">Newsletter Signup</option>
+            <option value="promo">Special Coupon Promo</option>
+            <option value="banner" selected>Featured Premium Banner</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ad-opt-theme">Visual Theme</label>
+          <select id="ad-opt-theme">
+            <option value="light" selected>Standard Light</option>
+            <option value="dark">Sleek Dark</option>
+            <option value="glass">Vibrant Glassmorphism</option>
+            <option value="dark-glass">Premium Dark Glass</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="form-group">
+          <label for="ad-opt-animation">Entry Animation</label>
+          <select id="ad-opt-animation">
+            <option value="scale" selected>Smooth Scale</option>
+            <option value="slide-up">Elegant Slide Up</option>
+            <option value="fade">Minimal Fade</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ad-opt-frequency">Frequency Cap</label>
+          <select id="ad-opt-frequency">
+            <option value="always" selected>Always Show (Testing Mode)</option>
+            <option value="once_per_session">Once Per Session</option>
+            <option value="once_per_day">Once Per Day</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Startup Display Delay</label>
+        <div class="slider-container">
+          <input type="range" id="ad-opt-delay" min="1" max="10" value="5">
+          <span class="slider-value" id="delay-val">5s</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="ad-opt-autoclose">Auto-Dismiss Period (Optional)</label>
+        <select id="ad-opt-autoclose">
+          <option value="none" selected>Never Auto Close (User Closes Manually)</option>
+          <option value="5000">Auto Close after 5 seconds</option>
+          <option value="10000">Auto Close after 10 seconds</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ad-opt-title">Custom Header Text</label>
+        <input type="text" id="ad-opt-title" value="Upgrade Your Workstation!">
+      </div>
+
+      <div class="form-group">
+        <label for="ad-opt-desc">Custom Description Body</label>
+        <input type="text" id="ad-opt-desc"
+          value="Gain 25% extra speed with our customizable, ergonomic layout products today only. Limited deals available.">
+      </div>
+
+      <div class="actions-box">
+        <button class="btn-demo btn-demo-primary" id="btn-trigger-now">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+            style="width: 18px; height: 18px;">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+          </svg>
+          Launch Instant Ad
+        </button>
+        <button class="btn-demo btn-demo-secondary" id="btn-reset-cap">
+          Reset Frequency Capping
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Widget Preview Card -->
+    <div class="card" style="margin-top: 32px; text-align: center; align-items: center;">
+      <div class="card-title" style="margin-bottom: 8px;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+          style="width: 24px; height: 24px;">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Sidebar Company Widget Preview
+      </div>
+      <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; max-width: 450px;">Below is the
+        live-rendered sidebar info card widget generated via JavaScript. You can place it directly at the bottom of your
+        sidebar!</p>
+
+      <!-- Widget container element -->
+      <div id="sidebar-widget-container" style="width: 100%; max-width: 280px; display: flex; justify-content: center;">
+      </div>
+    </div>
+
+  </main>
+
+  <div class="instructions">
+    <div class="instruction-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3 class="step-title">Load CSS & JS</h3>
+        <p class="step-desc">Simply link the elegant CSS stylesheet in your page head and import the small JS library at
+          the bottom of your document body.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3 class="step-title">Initialize Class</h3>
+        <p class="step-desc">Instantiate the <code>AdImpulse</code> class in your javascript with your desired
+          customization parameters and trigger timers.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3 class="step-title">Enjoy Higher CTR</h3>
+        <p class="step-desc">Capture reader emails, promote flash voucher codes, and display premium graphic banners
+          using native smooth callbacks.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HOW TO USE SECTION ===== -->
+  <div class="how-to-use">
+    <h2>📖 How to Use</h2>
+    <p class="section-subtitle">Follow these 3 simple steps to install and use AdImpulse on any website.</p>
+
+    <!-- Example 1: CSS CDN Link -->
+    <div class="example-block">
+      <div class="example-block-header">Example 1</div>
+      <div class="example-block-desc">
+        This example links the <span>CSS stylesheet</span> from the CDN into your HTML page head:
+      </div>
+      <div class="example-code-wrapper">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre class="example-code"
+          style="user-select:none;"><span class="c-cmt">&lt;!-- Step 1: Add this inside your &lt;head&gt; tag --&gt;</span>
+<span class="c-tag">&lt;link</span> <span class="c-attr">rel</span>=<span class="c-val">"stylesheet"</span> <span class="c-attr">href</span>=<span class="c-val">"https://cdn.jsdelivr.net/gh/YOUR_USERNAME/YOUR_REPO/ad-modal.css"</span><span class="c-tag">&gt;</span></pre>
+      </div>
+      <div class="example-output">
+        <div class="example-output-label">Output</div>
+        <div class="output-status-row">
+          <div class="output-status-dot"></div>
+          <span>ad-modal.css loaded successfully — all modal styles and animations are now active on your page.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example 2: JS CDN Link -->
+    <div class="example-block">
+      <div class="example-block-header">Example 2</div>
+      <div class="example-block-desc">
+        This example imports the <span>JavaScript library</span> from the CDN at the bottom of your page body:
+      </div>
+      <div class="example-code-wrapper">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre class="example-code"
+          style="user-select:none;"><span class="c-cmt">&lt;!-- Step 2: Add this before your closing &lt;/body&gt; tag --&gt;</span>
+<span class="c-tag">&lt;script</span> <span class="c-attr">src</span>=<span class="c-val">"https://cdn.jsdelivr.net/gh/YOUR_USERNAME/YOUR_REPO/ad-modal.js"</span><span class="c-tag">&gt;&lt;/script&gt;</span></pre>
+      </div>
+      <div class="example-output">
+        <div class="example-output-label">Output</div>
+        <div class="output-status-row">
+          <div class="output-status-dot"></div>
+          <span>ad-modal.js loaded successfully — <code>AdImpulse</code> class is now available globally on your
+            page.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example 3: Show Ad Modal -->
+    <div class="example-block">
+      <div class="example-block-header">Example 3</div>
+      <div class="example-block-desc">
+        This example calls the function to <span>automatically show an Ad Modal</span> after 5 seconds of page load:
+      </div>
+      <div class="example-code-wrapper">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre class="example-code" style="user-select:none;"><span class="c-cmt">&lt;!-- Step 3: Call the function in a &lt;script&gt; tag --&gt;</span>
+<span class="c-tag">&lt;script&gt;</span>
+  <span class="c-fn">document</span>.<span class="c-fn">addEventListener</span>(<span class="c-str">'DOMContentLoaded'</span>, () =&gt; {
+
+    <span class="c-key">new</span> <span class="c-fn">AdImpulse</span>({
+      delay: <span class="c-num">5000</span>,          <span class="c-cmt">// Show automatically after 5 seconds</span>
+      theme: <span class="c-str">'light'</span>,        <span class="c-cmt">// Theme: 'light', 'dark', 'glass'</span>
+      template: <span class="c-str">'newsletter'</span>, <span class="c-cmt">// Template: 'newsletter', 'promo', 'banner'</span>
+      title: <span class="c-str">'Subscribe to our News!'</span>,
+      description: <span class="c-str">'Get special offers delivered to your inbox.'</span>,
+      ctaText: <span class="c-str">'Sign Up Now'</span>
+    });
+
+  });
+<span class="c-tag">&lt;/script&gt;</span></pre>
+      </div>
+      <div class="example-output">
+        <div class="example-output-label">Output — Modal Preview</div>
+        <div class="output-modal-preview">
+          <div class="omp-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+          <div class="omp-title">Subscribe to our News!</div>
+          <div class="omp-desc">Get special offers delivered to your inbox.</div>
+          <input class="omp-input" type="email" placeholder="Enter your email address" readonly />
+          <button class="omp-btn">Sign Up Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example 4: Sidebar Widget -->
+    <div class="example-block">
+      <div class="example-block-header">Example 4</div>
+      <div class="example-block-desc">
+        This example creates the <span>Sidebar Company Info Widget</span> and injects it into the bottom of your
+        sidebar:
+      </div>
+      <div class="example-code-wrapper">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre class="example-code" style="user-select:none;"><span class="c-cmt">&lt;!-- Add an empty container at the bottom of your sidebar --&gt;</span>
+<span class="c-tag">&lt;div</span> <span class="c-attr">id</span>=<span class="c-val">"company-info"</span><span class="c-tag">&gt;&lt;/div&gt;</span>
+
+<span class="c-cmt">&lt;!-- Then call the widget function in your script --&gt;</span>
+<span class="c-tag">&lt;script&gt;</span>
+  <span class="c-fn">AdImpulse</span>.<span class="c-fn">createWidget</span>(<span class="c-str">'#company-info'</span>, {
+    title: <span class="c-str">'JAIINFO TECH'</span>,
+    subtitle: <span class="c-str">'Software Service'</span>,
+    linkText: <span class="c-str">'Visit Site'</span>,
+    linkUrl: <span class="c-str">'https://jaiinfotech.com'</span>
+  });
+<span class="c-tag">&lt;/script&gt;</span></pre>
+      </div>
+      <div class="example-output">
+        <div class="example-output-label">Output — Sidebar Widget</div>
+        <div id="example4-widget-output"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="status-toast">Action Completed Successfully!</div>
+
+  <!-- Main JavaScript library -->
+  <script src="ad-modal.js"></script>
+
+  <script>
+    // Logic to control the sandbox and connect to the AdImpulse Library
+    const delaySlider = document.getElementById('ad-opt-delay');
+    const delayValLabel = document.getElementById('delay-val');
+
+    let activeAdInstance = null;
+
+    // Helper to print formatting log records
+    function logMessage(tag, message) {
+      console.log(`[${tag}] ${message}`);
+    }
+
+    // Copy code block content to clipboard
+    function copyCode(btn) {
+      const pre = btn.nextElementSibling;
+      // Get the raw text without HTML spans
+      const text = pre.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.innerText = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerText = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      }).catch(() => {
+        btn.innerText = 'Error';
+      });
+    }
+
+    // Trigger feedback Toast alert
+    function triggerToast(text, color = '#10b981') {
+      const toast = document.getElementById('status-toast');
+      toast.innerText = text;
+      toast.style.background = color;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    // Connect slider label update
+    delaySlider.addEventListener('input', (e) => {
+      delayValLabel.innerText = `${e.target.value}s`;
+    });
+
+    // Helper function to build configuring object
+    function getSandboxOptions(delayMsOverride = null) {
+      const selectedTemplate = document.getElementById('ad-opt-template').value;
+      const selectedTheme = document.getElementById('ad-opt-theme').value;
+      const selectedAnimation = document.getElementById('ad-opt-animation').value;
+      const selectedFrequency = document.getElementById('ad-opt-frequency').value;
+      const customTitle = document.getElementById('ad-opt-title').value;
+      const customDesc = document.getElementById('ad-opt-desc').value;
+      const selectedDelay = parseInt(delaySlider.value, 10) * 1000;
+
+      const autoCloseVal = document.getElementById('ad-opt-autoclose').value;
+      const autoCloseMs = autoCloseVal === 'none' ? null : parseInt(autoCloseVal, 10);
+
+      // Customize templates visual presets
+      let details = {};
+      if (selectedTemplate === 'promo') {
+        details = {
+          title: customTitle || 'FLASH DEALS!',
+          description: customDesc || 'Apply this promo code at checkout and save 35% on all subscription packages.',
+          couponCode: 'SAVE35NOW',
+          ctaText: 'Redeem Code'
+        };
+      } else if (selectedTemplate === 'newsletter') {
+        details = {
+          title: customTitle || 'Subscribe to our News!',
+          description: customDesc || 'Get the absolute best high-performance features in your inbox weekly.',
+          ctaText: 'Sign Me Up'
+        };
+      } else {
+        details = {
+          title: customTitle || 'Ergonomic Excellence',
+          description: customDesc || 'Explore custom setups designed to improve visual speed and efficiency.',
+          ctaText: 'Shop Setup'
+        };
+      }
+
+      return Object.assign({
+        delay: delayMsOverride !== null ? delayMsOverride : selectedDelay,
+        frequency: selectedFrequency,
+        theme: selectedTheme,
+        animation: selectedAnimation,
+        autoClose: autoCloseMs,
+        template: selectedTemplate,
+
+        onShow: () => {
+          logMessage('EVENT', `Ad modal displayed successfully (Theme: ${selectedTheme}, Animation: ${selectedAnimation}).`);
+        },
+        onClose: () => {
+          logMessage('EVENT', 'Ad modal closed/dismissed.');
+        },
+        onAction: (payload) => {
+          logMessage('CTA', `Call to action triggered! Data: ${JSON.stringify(payload)}`);
+          triggerToast('CTA Action Triggered!');
+        }
+      }, details);
+    }
+
+    // 1. Initial schedule popup that runs exactly 5 seconds after page loads
+    logMessage('LOAD', 'Setting schedule for automatic 5s delay ad popup...');
+    const pageLoadAd = new AdImpulse(getSandboxOptions(5000));
+
+    // 2. Launch Instant ad button click listener
+    document.getElementById('btn-trigger-now').addEventListener('click', () => {
+      // Clear previous running timer if any
+      if (pageLoadAd) {
+        pageLoadAd.destroy();
+      }
+      if (activeAdInstance) {
+        activeAdInstance.destroy();
+      }
+
+      logMessage('ACTION', 'Triggering ad modal instantly (0s delay)...');
+
+      // Instantiate new modal instantly (0ms delay override)
+      activeAdInstance = new AdImpulse(getSandboxOptions(0));
+    });
+
+    // 3. Reset storage button click listener
+    document.getElementById('btn-reset-cap').addEventListener('click', () => {
+      AdImpulse.resetFrequency();
+      logMessage('SYSTEM', 'Cleared sessionStorage and localStorage identifiers successfully.');
+      triggerToast('Frequency Capping Reset!');
+    });
+
+    // 4. Render the custom sidebar info widget preview matching the JAIINFO TECH UI
+    AdImpulse.createWidget('#sidebar-widget-container', {
+      title: 'JAIINFO TECH',
+      subtitle: 'Software Service',
+      linkText: 'Visit Site',
+      linkUrl: 'https://jaiinfotech.com',
+      iconHtml: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+      ` // Beautiful ECG/waveform line graph icon matching the logo
+    });
+
+    // 5. Render the Example 4 output widget inside the output section
+    AdImpulse.createWidget('#example4-widget-output', {
+      title: 'JAIINFO TECH',
+      subtitle: 'Software Service',
+      linkText: 'Visit Site',
+      linkUrl: 'https://jaiinfotech.com',
+      iconHtml: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+      `
+    });
+  </script>
+</body>
+
+</html>
